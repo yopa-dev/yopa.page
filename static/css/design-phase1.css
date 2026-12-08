@@ -103,9 +103,14 @@ body:not(.atlas-page)::before{
   body:not(.atlas-page)::before{ display: none; }
 }
 
-/* Navbar blends into paper */
-body:not(.atlas-page) .navbar{
-  background: transparent;
+/* Navbar blends into paper, but only where the theme already makes it
+   transparent (800px and up). Below 800px the theme draws a dark fixed bar
+   with light links, so keep that bar; a transparent bar there hides the
+   light links on the light paper background. */
+@media screen and (min-width: 800px) {
+  body:not(.atlas-page) .navbar{
+    background: transparent;
+  }
 }
 
 /* Typography scale: tighter, editorial headings */
@@ -173,8 +178,11 @@ body:not(.atlas-page) .field-dispatch .atlas-primary-action{
   display: inline-block;
   padding: .55rem 1.1rem;
   border-radius: var(--ds-pill);
-  background: var(--ds-ink);
-  color: var(--ds-paper);
+  /* Fixed dark pill with light text in both modes. The shared
+     .atlas-primary-action sets color: #fff !important, so a background that
+     flips light in dark mode would hide the label. */
+  background: #141517;
+  color: #f4f4f2 !important;
   text-decoration: none;
 }
 
