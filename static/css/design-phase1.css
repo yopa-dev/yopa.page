@@ -1,0 +1,227 @@
+/*
+ * Design Phase 1 (prototype): typography, color, shadow, and radius tokens.
+ * Inspired by the look of quiet "paper" galleries; no third-party code copied.
+ * Fonts: keeps Atkinson Hyperlegible Next (OFL). No new font files.
+ * Loaded after the theme and the other site CSS, so it only overrides tokens
+ * and a few surfaces. Remove this file and its <link> to roll back.
+ */
+
+:root:not(:has(body.atlas-page)){
+  /* Paper palette (light) */
+  --ds-paper: #f4f4f2;
+  --ds-surface: #ffffff;
+  --ds-ink: #141517;
+  --ds-ink-2: #5d6168;
+  --ds-ink-3: #8a8e95;
+  --ds-line: rgba(20, 21, 23, .08);
+  --ds-accent: #2a6cf6;
+  --ds-mint: #c9f0b6;
+  --ds-sky: #cfe0ff;
+
+  --ds-shadow-1: 0 0 0 1px rgba(20, 21, 23, .04), 0 1px 1px rgba(20, 21, 23, .03), 0 6px 14px -6px rgba(20, 21, 23, .08);
+  --ds-shadow-2: 0 0 0 1px rgba(20, 21, 23, .05), 0 2px 4px rgba(20, 21, 23, .04), 0 18px 32px -14px rgba(20, 21, 23, .16);
+  --ds-radius-s: 10px;
+  --ds-radius-m: 18px;
+  --ds-radius-l: 26px;
+  --ds-pill: 999px;
+  --ds-ease: cubic-bezier(.22, .8, .24, 1);
+  --ds-grain-opacity: .05;
+
+  /* Map onto the theme's variables */
+  --background: var(--ds-paper);
+  --h1-color: var(--ds-ink);
+  --heading-color: var(--ds-ink);
+  --font-color: #34373c;
+  --dark-font-color: var(--ds-ink);
+  --medium-font-color: var(--ds-ink-2);
+  --light-font-color: var(--ds-ink-3);
+  --light-background: #ecece9;
+  --light-background-hover: #e3e3df;
+  --border: #dcdcd7;
+  --link-color: var(--ds-accent);
+  --link-color-darker: #1d4fc0;
+  --blockquote: var(--ds-surface);
+  --blockquote-left: #d6d6d0;
+}
+
+:root[data-user-color-scheme='dark']:not(:has(body.atlas-page)){
+  --ds-paper: #161618;
+  --ds-surface: #1f1f22;
+  --ds-ink: #f2f2f0;
+  --ds-ink-2: #b4b6bb;
+  --ds-ink-3: #85888e;
+  --ds-line: rgba(255, 255, 255, .08);
+  --ds-accent: #7aa7ff;
+  --ds-mint: #2c4a2a;
+  --ds-sky: #22344f;
+  --ds-shadow-1: 0 0 0 1px rgba(255, 255, 255, .05), 0 6px 14px -6px rgba(0, 0, 0, .6);
+  --ds-shadow-2: 0 0 0 1px rgba(255, 255, 255, .06), 0 18px 32px -14px rgba(0, 0, 0, .7);
+  --ds-grain-opacity: .06;
+
+  --background: var(--ds-paper);
+  --h1-color: var(--ds-ink);
+  --heading-color: var(--ds-ink);
+  --font-color: #c9cbcf;
+  --dark-font-color: var(--ds-ink);
+  --medium-font-color: var(--ds-ink-2);
+  --light-font-color: var(--ds-ink-3);
+  --light-background: #26262a;
+  --light-background-hover: #303035;
+  --border: #34343a;
+  --link-color: var(--ds-accent);
+  --link-color-darker: #5b8be8;
+  --navbar-color: #161618;
+  --blockquote: var(--ds-surface);
+  --blockquote-left: #3a3a40;
+}
+
+/* Page */
+html:not(.atlas-page),
+body:not(.atlas-page){
+  background-color: var(--ds-paper);
+}
+body:not(.atlas-page){
+  color: var(--font-color);
+  letter-spacing: -.006em;
+  text-rendering: optimizeLegibility;
+}
+
+/* CSS-only paper grain: a tiny inline SVG noise, behind content, no JS */
+body:not(.atlas-page)::before{
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--ds-grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+:root[data-user-color-scheme='dark'] body:not(.atlas-page)::before{
+  filter: invert(1);
+}
+@media print{
+  body:not(.atlas-page)::before{ display: none; }
+}
+
+/* Navbar blends into paper, but only where the theme already makes it
+   transparent (800px and up). Below 800px the theme draws a dark fixed bar
+   with light links, so keep that bar; a transparent bar there hides the
+   light links on the light paper background. */
+@media screen and (min-width: 800px) {
+  body:not(.atlas-page) .navbar{
+    background: transparent;
+  }
+}
+
+/* Typography scale: tighter, editorial headings */
+body:not(.atlas-page) h1,
+body:not(.atlas-page) h2,
+body:not(.atlas-page) h3,
+body:not(.atlas-page) h4{
+  color: var(--ds-ink);
+  letter-spacing: -.028em;
+}
+body:not(.atlas-page) h1{ letter-spacing: -.035em; line-height: 1.06; }
+body:not(.atlas-page) h2{
+  border-bottom: 0;
+  padding-bottom: 0;
+  letter-spacing: -.025em;
+}
+body:not(.atlas-page) h3,
+body:not(.atlas-page) h4{ letter-spacing: -.018em; }
+body:not(.atlas-page) h4{ border-bottom: 0; }
+
+/* Links: calm underline */
+body:not(.atlas-page) .post-content a,
+body:not(.atlas-page) .content a{
+  text-decoration-thickness: 1px;
+  text-underline-offset: .18em;
+}
+
+/* Home: Atlas hero and entries as soft paper cards */
+body:not(.atlas-page) .atlas-purpose{
+  border: 0;
+  border-radius: var(--ds-radius-l);
+  background: var(--ds-surface);
+  box-shadow: var(--ds-shadow-2);
+}
+body:not(.atlas-page) .atlas-purpose h1{
+  font-size: clamp(2rem, 4.6vw, 3.1rem);
+  line-height: 1.04;
+  letter-spacing: -.04em;
+}
+body:not(.atlas-page) .atlas-kicker{
+  color: var(--ds-ink-3);
+  letter-spacing: .1em;
+}
+body:not(.atlas-page) .atlas-entry{
+  border: 0;
+  border-radius: var(--ds-radius-m);
+  background: var(--ds-paper);
+  box-shadow: inset 0 0 0 1px var(--ds-line);
+  transition: transform .25s var(--ds-ease), box-shadow .25s var(--ds-ease);
+}
+body:not(.atlas-page) .atlas-entry:hover{
+  transform: translateY(-2px);
+  box-shadow: var(--ds-shadow-1);
+}
+body:not(.atlas-page) .atlas-entry h3{ color: var(--ds-ink); }
+body:not(.atlas-page) .atlas-entry a{ color: var(--ds-ink); }
+
+body:not(.atlas-page) .field-dispatch{
+  border: 0;
+  border-radius: var(--ds-radius-l);
+  background: var(--ds-mint);
+  box-shadow: var(--ds-shadow-1);
+}
+body:not(.atlas-page) .field-dispatch .atlas-primary-action{
+  display: inline-block;
+  padding: .55rem 1.1rem;
+  border-radius: var(--ds-pill);
+  /* Fixed dark pill with light text in both modes. The shared
+     .atlas-primary-action sets color: #fff !important, so a background that
+     flips light in dark mode would hide the label. */
+  background: #141517;
+  color: #f4f4f2 !important;
+  text-decoration: none;
+}
+
+/* Latest articles list as a quiet card */
+body:not(.atlas-page) .posts{
+  padding: .4rem .6rem;
+  border-radius: var(--ds-radius-m);
+  background: var(--ds-surface);
+  box-shadow: var(--ds-shadow-1);
+}
+body:not(.atlas-page) .posts .post a{ border-radius: var(--ds-radius-s); }
+body:not(.atlas-page) .posts .post a:hover{ background: var(--light-background); }
+
+body:not(.atlas-page) .section-button,
+body:not(.atlas-page) a.button{
+  border-radius: var(--ds-pill);
+}
+
+/* Tags and small UI as pills */
+body:not(.atlas-page) .tags a,
+body:not(.atlas-page) .post-tags a,
+body:not(.atlas-page) .tag{
+  border-radius: var(--ds-pill);
+}
+
+/* Code and quotes */
+body:not(.atlas-page) pre,
+body:not(.atlas-page) .highlight pre,
+body:not(.atlas-page) .highlight{
+  border-radius: var(--ds-radius-s);
+}
+body:not(.atlas-page) blockquote{
+  border-radius: 0 var(--ds-radius-s) var(--ds-radius-s) 0;
+}
+body:not(.atlas-page) img{
+  border-radius: var(--ds-radius-s);
+}
+
+@media (prefers-reduced-motion: reduce){
+  body:not(.atlas-page) .atlas-entry{ transition: none; }
+  body:not(.atlas-page) .atlas-entry:hover{ transform: none; }
+}
