@@ -855,8 +855,15 @@
     const related = relatedArticles(article);
     document.getElementById("explore-card-region").textContent = palette[article.regionId].name;
     const maintenanceBadge = document.getElementById("explore-card-maintenance");
-    maintenanceBadge.hidden = article.maintenance_status !== "replacement";
-    maintenanceBadge.textContent = article.language === "ko" ? "개정 가이드" : "Updated guide";
+    const isReplacement = article.maintenance_status === "replacement";
+    const isLiving = article.maintenance_status === "living";
+    maintenanceBadge.hidden = !isReplacement && !isLiving;
+    maintenanceBadge.classList.toggle("maintenance-badge-living", isLiving);
+    if (isLiving) {
+      maintenanceBadge.textContent = article.language === "ko" ? "지속 업데이트 가이드" : "Living guide";
+    } else {
+      maintenanceBadge.textContent = article.language === "ko" ? "개정 가이드" : "Updated guide";
+    }
     document.getElementById("explore-card-title").textContent = article.title;
     document.getElementById("explore-card-description").textContent = article.description;
     document.getElementById("explore-card-date").textContent = article.date;
