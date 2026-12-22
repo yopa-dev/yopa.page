@@ -51,3 +51,17 @@
 .maintenance-replacement-notice .maintenance-badge {
   margin-bottom: 0.55rem;
 }
+
+.maintenance-badge-living {
+  border-color: rgba(45, 95, 138, 0.45);
+  background: rgba(74, 134, 186, 0.14);
+}
+
+.maintenance-living-notice {
+  border-color: #2d5f8a;
+  background: rgba(74, 134, 186, 0.1);
+}
+
+.maintenance-living-notice .maintenance-badge {
+  margin-bottom: 0.55rem;
+}

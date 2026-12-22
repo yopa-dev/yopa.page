@@ -102,6 +102,19 @@
     </aside>
     {{ end }}
 
+    {{ if eq .Params.maintenance_status "living" }}
+    {{- $verified := .Lastmod -}}
+    {{- with .Params.reviewed_at -}}
+      {{- $verified = time.AsTime . -}}
+    {{- end -}}
+    <aside class="maintenance-notice maintenance-living-notice" role="note" aria-labelledby="living-notice-title">
+        <span class="maintenance-badge maintenance-badge-living">{{ if eq .Language.Lang "ko" }}지속 업데이트 가이드{{ else }}Living guide{{ end }}</span>
+        <strong id="living-notice-title">{{ if eq .Language.Lang "ko" }}새 모델과 검증 결과를 반영해 계속 업데이트하는 가이드입니다{{ else }}This living guide is maintained as new releases are tested{{ end }}</strong>
+        <p>{{ if eq .Language.Lang "ko" }}최초 발행 {{ .Date.Format "2006년 1월 2일" }} · 최근 확인 {{ $verified.Format "2006년 1월 2일" }}.{{ else }}Originally published {{ .Date.Format "January 2, 2006" }} · Last verified {{ $verified.Format "January 2, 2006" }}.{{ end }}{{ with .Params.living_scope }} {{ . }}{{ end }}</p>
+        <a href="#update-log">{{ if eq .Language.Lang "ko" }}업데이트 로그 보기{{ else }}Jump to update log{{ end }}</a>
+    </aside>
+    {{ end }}
+
     <div class="article-post">
     {{ .Content }}
     </div>

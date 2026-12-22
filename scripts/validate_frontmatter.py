@@ -82,9 +82,17 @@ def validate_frontmatter(file_path):
         except ValueError:
             errors.append(f"Invalid date format: '{date_str}'. Expected ISO 8601 (e.g., YYYY-MM-DD or YYYY-MM-DDTHH:MM:SS+HH:MM)")
 
+    # Allowed maintenance_status values
+    allowed_statuses = {'archived', 'replacement', 'living'}
+    status = data.get('maintenance_status')
+    if status and status not in allowed_statuses:
+        errors.append(
+            f"Unknown maintenance_status '{status}'. Expected one of: {', '.join(sorted(allowed_statuses))}"
+        )
+
     # Archived English articles stay accessible and must point to a maintained
     # English replacement. Korean blog articles and replacement links are retired.
-    if data.get('maintenance_status') == 'archived':
+    if status == 'archived':
         for field in ['reviewed_at', 'archive_reason', 'replacement_url_en']:
             if not data.get(field):
                 errors.append(f"Archived article is missing required field: '{field}'")
@@ -99,7 +107,7 @@ def validate_frontmatter(file_path):
                     f"Archived article field '{field}' must be a root-relative Hugo ugly URL ending in .html"
                 )
 
-    if data.get('maintenance_status') == 'replacement':
+    if status == 'replacement':
         for field in ['lastmod', 'reviewed_at', 'replaces_url']:
             if not data.get(field):
                 errors.append(f"Replacement article is missing required field: '{field}'")
@@ -111,6 +119,25 @@ def validate_frontmatter(file_path):
                 rewritten = datetime.fromisoformat(str(data['lastmod'])[:10]).date()
                 if rewritten <= published:
                     errors.append("Replacement article 'lastmod' must be later than its inherited publication date")
+            except ValueError:
+                pass
+
+    if status == 'living':
+        for field in ['lastmod', 'reviewed_at', 'slug']:
+            if not data.get(field):
+                errors.append(f"Living article is missing required field: '{field}'")
+        slug_val = str(data.get('slug') or '')
+        if slug_val:
+            if not re.match(r'^[a-z0-9]+(?:-[a-z0-9]+)*$', slug_val):
+                errors.append(f"Living article 'slug' must be lowercase kebab-case: '{slug_val}'")
+            elif re.match(r'^\d{4}-\d{2}-\d{2}-', slug_val):
+                errors.append(f"Living article 'slug' must not include a date prefix: '{slug_val}'")
+        if data.get('date') and data.get('lastmod'):
+            try:
+                published = datetime.fromisoformat(str(data['date'])[:10]).date()
+                modified = datetime.fromisoformat(str(data['lastmod'])[:10]).date()
+                if modified < published:
+                    errors.append("Living article 'lastmod' cannot be earlier than its publication date")
             except ValueError:
                 pass
 
