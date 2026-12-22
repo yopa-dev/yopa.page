@@ -41,7 +41,7 @@ These models take one portrait image plus an audio track and generate the full t
 
 | Model | Surface | Resolution | Max Audio | Observed / Quoted Rate | Notes |
 | --- | --- | --- | --- | --- | --- |
-| **Kling Avatars 2.0** (`kling_speak`) | Web | 720p (Std) / 1080p (Pro) | **Up to 5 min** | Std `~1.0 cr/s`, Pro `~2.0 cr/s` | Tested Std (5.9 s = 6 cr) and Pro (13.5 s = 28 cr) |
+| **Kling Avatars 2.0** (`kling_speak`) | Web | 720p (Std) / 1080p (Pro) | **Up to 5 min** | Std `~1.0 cr/s`, Pro `~2.0 cr/s` | Tested Std (5.9 s = 6 cr) and 4 Pro clips (10.8–17.0 s = 22–35 cr) |
 | **Kling 2.6 Lipsync** | Web | 1080p | 10 s | Not quoted | Shorter cap than Avatars 2.0 |
 | **Wan 2.5 Speak / Speak Fast** | Web | 480p–1080p | 10 s | Not quoted | Older Wan talking generation |
 | **Higgsfield Speak 2.0** | Web | 720p | 15 s | `20–31 cr` for 6 s | Pricier than Kling Avatars 2.0 at lower res |
@@ -75,22 +75,22 @@ Higgsfield also exposes post-processing utility models in the CLI (`sam_3_video`
 
 ## Hands-On Test Results
 
-All five tested models below were evaluated on the same benchmark style: a **fixed-camera 2D hand-painted character portrait** paired with clean **48 kHz mono voice clips** (ranging from 5.9 s to 13.5 s), checking lip-to-WAV alignment, pause behavior, facial/wardrobe consistency, and framing stability.
+All five tested models below were evaluated on the same benchmark style: a **fixed-camera 2D hand-painted character portrait** paired with clean **48 kHz mono voice clips** (ranging from 5.9 s to 17.0 s), checking lip-to-WAV alignment, pause behavior, facial/wardrobe consistency, and framing stability.
 
 ### 1. Kling Avatars 2.0 (`kling_speak`) — Best Lip-Sync Acting & Cost Efficiency
 
 - **Runs tested:**
   - **Standard (720p):** 5.9 s audio → **6.00 cr** (`1280×720 @ 30 fps`, 7.20 s output with an automatic 1.3 s calm resting tail).
-  - **Pro (1080p):** 13.51 s audio → **28.00 cr** (`1920×1072 @ 30 fps`, 13.60 s output).
+  - **Pro (1080p):** 4 production clips spanning **10.80 s to 17.01 s** (`22 cr`, `28 cr`, `31 cr`, `35 cr` — consistent `~2.05 cr/s`; all returned `1920×1072 @ 30 fps`).
 - **Where it excelled:**
-  - Produced the most natural lip shapes, jaw/cheek coordination, blinking, and subtle head acting of every model we tested.
-  - Locked onto the source WAV with **`0.0 ms` lag** (`0.9999` normalized waveform correlation, `1.0000` 50 ms envelope correlation) across both 5.9 s and 13.5 s clips.
-  - When fed a character on a **plain solid neutral backdrop**, it kept the backdrop completely uniform across the entire 13.6 s clip (corner spatial standard deviation `<= 1.47`), making clean local alpha matting straightforward.
+  - Produced the most natural lip shapes, jaw/cheek coordination, blinking, and subtle head/hand acting of every model we tested.
+  - Locked onto the source WAV with **`0.0 ms` lag** (`0.9999` normalized waveform correlation, `1.0000` 50 ms envelope correlation) across every single run from 5.9 s up to 17.0 s.
+  - When fed a character on a **plain solid neutral backdrop**, it kept the backdrop completely uniform across 10–17 s clips, making clean local alpha matting straightforward.
   - Supports audio up to **5 minutes** in one pass at roughly `1 cr/s` (Standard) or `2 cr/s` (Pro) — about **65–70% cheaper** than a two-pass motion + lip-sync pipeline.
 - **Practical watch-outs observed:**
   - **No `end_image` slot:** Because you only supply one input image, the final pose is not pixel-locked to a target frame (easy to handle with a short settling blend or cut, less ideal if you need an exact seamless loop without post-processing).
   - **Pro output dimensions:** Pro returned `1920×1072 @ 30 fps` (nearest multiple-of-16 height to 1080) rather than `1920×1080 @ 48 fps`; a simple Lanczos resize back to `1920×1080` aligned cleanly with the reference portrait.
-  - **Occasional bottom-edge text hallucination on long clips:** On the 13.5 s Pro run, pseudo-character subtitles appeared in the bottom ~65 px margin during the last two seconds. Adding explicit negative wording (`no subtitles, no captions, no text anywhere in the frame`) to the prompt is strongly recommended.
+  - **Occasional bottom-margin text hallucination on long clips:** Across our 4 Pro runs (10.8–17.0 s), Kling hallucinated pseudo-CJK subtitle text near the bottom margin (`y ~ 960–1070`) on 3 of 4 clips — even when prompted explicitly with `"Strictly no subtitles, no captions, no text"`. Plan a visual QA pass or a clean lower-margin mask/crop when using Kling Pro on longer clips.
 
 ### 2. Wan 2.7 (`wan2_7`) — Best Single-Pass CLI Model with Start/End Frame Lock
 
