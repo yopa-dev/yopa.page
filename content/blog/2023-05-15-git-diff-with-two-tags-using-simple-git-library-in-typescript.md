@@ -1,8 +1,8 @@
 ---
 title: git diff with Two Tags using simple-git TypeScript
 date: 2023-05-15T01:25:00-04:00
-lastmod: 2026-08-01
-reviewed_at: 2026-08-01
+lastmod: 2027-01-01
+reviewed_at: 2027-01-01
 author: Yoonsoo Park
 description: "git diff with Two Tags using simple-git"
 categories:
@@ -14,6 +14,8 @@ tags:
   - Node.js
 ---
 
+> **Review note (2027-01-01):** Both examples now use the named `simpleGit` export, and the first imports `SimpleGit` as a type only. simple-git 4 removed the default export, as described in the [simple-git 4.0.0 changelog](https://github.com/steveukx/git-js/blob/0e9ebabd7116c01dfd98c58a5113733769e5028c/simple-git/CHANGELOG.md). Both corrected examples compiled and ran locally with simple-git 4.3.0.
+
 ## Repository and reference safety
 
 Treat repository URLs, refs, and output paths as untrusted input. Use a unique temporary directory, pass refs as separate arguments, validate that they resolve to commits, and remove the directory in `finally`. Confirm the installed `simple-git` version because its TypeScript return types have changed across releases.
@@ -23,7 +25,7 @@ Treat repository URLs, refs, and output paths as untrusted input. Use a unique t
 First, make sure you have the simple-git library imported in your TypeScript file:
 
 ```typescript
-import simpleGit, { SimpleGit } from "simple-git";
+import { simpleGit, type SimpleGit } from "simple-git";
 ```
 
 Create a function that will perform the `Git diff` operation between two tags. The function should accept the tag names as parameters and return a promise that resolves to the diff output string.
@@ -53,7 +55,7 @@ console.log(diff);
 ## Use case: clone the repo to local drive then perform git diff
 
 ```typescript
-import simpleGit from "simple-git";
+import { simpleGit } from "simple-git";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
