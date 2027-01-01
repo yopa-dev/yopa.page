@@ -1,8 +1,8 @@
 ---
 title: Creating Zip Files from JSON Configuration with Node.js and TypeScript
 date: 2023-07-03T01:25:00-04:00
-lastmod: 2026-08-01
-reviewed_at: 2026-08-01
+lastmod: 2027-01-01
+reviewed_at: 2027-01-01
 author: Yoonsoo Park
 description: "How to programmatically create ZIP archives from JSON configurations using Node.js and TypeScript."
 categories:
@@ -12,6 +12,8 @@ tags:
   - JavaScript
   - Node.js
 ---
+
+> **Review note (2027-01-01):** Both code blocks now import `ZipArchive` and create the archive with `new ZipArchive(...)`, following the [archiver 8 documentation](https://github.com/archiverjs/node-archiver/blob/52d1d349dfa2bf17956ecab56f477736688a9c5e/README.md). The corrected script ran locally with archiver 8.0.0 and created a valid ZIP file.
 
 ## Trust boundaries and archive paths
 
@@ -35,7 +37,7 @@ Let's look at the TypeScript script.
 ```typescript
 import * as fs from 'fs';
 import * as path from 'path';
-import * as archiver from 'archiver';
+import { ZipArchive } from 'archiver';
 
 function getAllFiles(root: string, dirPath: string, arrayOfFiles: string[] = []) {
   const files = fs.readdirSync(dirPath);
@@ -81,7 +83,7 @@ async function main() {
   }
 
   const output = fs.createWriteStream('output.zip');
-  const archive = archiver('zip', {
+  const archive = new ZipArchive({
     zlib: { level: 9 } // Sets the compression level.
   });
 
@@ -130,7 +132,7 @@ It then creates a write stream for the output zip file and sets up the archiver 
 
 ```typescript
 const output = fs.createWriteStream('output.zip');
-const archive = archiver('zip', {
+const archive = new ZipArchive({
   zlib: { level: 9 } // Sets the compression level.
 });
 
